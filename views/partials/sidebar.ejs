@@ -1,0 +1,66 @@
+﻿<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<div class="sidebar-drawer" id="sidebarDrawer">
+    <div style="border-bottom: 1px solid var(--border-core); padding-bottom: 20px; margin-bottom: 15px;">
+        <% if (session.isLoggedIn) { %>
+            <span style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">INTEGRATED NODE</span>
+            <strong style="color: var(--accent-blue); font-size: 16px;"><%= session.nickname %> 연구원</strong>
+        <% } else { %>
+            <span style="font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 4px;">GUEST MODE</span>
+            <strong style="color: var(--text-primary); font-size: 15px;">연구 기지 자격 증명 없음</strong>
+        <% } %>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px;">
+        <span style="font-size: 11px; color: var(--text-muted); font-weight: 600; padding-left: 5px; margin-bottom: 4px;">클러스터 메뉴</span>
+        
+        <button onclick="location.href='/'" class="btn" style="text-align: left; background: transparent; border-color: rgba(255,255,255,0.05); display: flex; align-items: center; gap: 8px;">
+            🏠 헥사토피아 센트럴
+        </button>
+
+        <button onclick="if(<%= session.isLoggedIn ? 'true' : 'false' %>) { location.href='/user/mypage'; } else { alert('연구원 자격 증명이 필요합니다.'); openAuthModal('login'); } toggleSidebar();" 
+                class="btn" 
+                style="text-align: left; background: transparent; border-color: rgba(255,255,255,0.05); display: flex; align-items: center; gap: 8px;">
+            👤 마이페이지 관제소
+        </button>
+
+        <button onclick="location.href='/feeds'; toggleSidebar();" 
+                class="btn" 
+                style="text-align: left; background: transparent; border-color: rgba(255,255,255,0.05); display: flex; align-items: center; gap: 8px;">
+            🗺️ 실시간 발견 피드
+        </button>
+
+        <button onclick="location.href='/market'; toggleSidebar();" 
+                class="btn" 
+                style="text-align: left; background: transparent; border-color: rgba(255,255,255,0.05); display: flex; align-items: center; gap: 8px;">
+            🛍️ AI 인증 분양 장터
+        </button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: auto; border-top: 1px solid var(--border-core); padding-top: 15px;">
+        <% if (session.isLoggedIn) { %>
+            <button onclick="location.href='/auth/logout'; toggleSidebar();" class="btn">인증 세션 로그아웃</button>
+            <button onclick="handleWithdraw(); toggleSidebar();" class="btn btn-danger">연구소 노드 탈퇴</button>
+        <% } else { %>
+            <button onclick="openAuthModal('login'); toggleSidebar();" class="btn" style="border-color: var(--accent-blue); color: var(--accent-blue); background: rgba(88,166,255,0.03);">보안 연구원 접속</button>
+        <% } %>
+    </div>
+</div>
+
+
+<script>
+function openAuthModal() {
+    const modal = document.getElementById('authModal') || document.querySelector('.auth-modal');
+    if (modal) {
+        modal.style.display = 'flex';
+        if (typeof logAnimate === 'function') logAnimate('🔓 보안 인증 게이트가 개방되었습니다.');
+    } else {
+        // 메인 홈으로 리다이렉트 시키면서 팝업 유도
+        window.location.href = '/?auth_required=true';
+    }
+}
+
+function closeAuthModal() {
+    const modal = document.getElementById('authModal') || document.querySelector('.auth-modal');
+    if (modal) modal.style.display = 'none';
+}
+</script>
