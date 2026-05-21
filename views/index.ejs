@@ -1,0 +1,170 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hexatopia - 곤충 생태 연구 데이터 플랫폼</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 기본 스타일 초기화 */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        /* [기존 CSS 방해 금지] 상단 헤더 완전 고정 */
+        .global-header-hub {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            padding: 0 30px !important;
+            background-color: #0f172a !important;
+            border-bottom: 2px solid #38bdf8 !important;
+            height: 70px !important;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            z-index: 999999 !important;
+        }
+        .logo-text {
+            font-size: 24px !important;
+            font-weight: 900 !important;
+            color: #ffffff !important;
+            text-decoration: none !important;
+        }
+
+        /* 🔴 어떤 레이어도 뚫고 나오는 무조건 노출 초강력 햄버거 버튼 */
+        .absolute-burger-master {
+            background: #38bdf8 !important;
+            color: #0f172a !important;
+            border: none !important;
+            font-size: 28px !important;
+            cursor: pointer !important;
+            padding: 10px 18px !important;
+            border-radius: 8px !important;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            transition: all 0.2s ease !important;
+        }
+        .absolute-burger-master:hover {
+            background: #ffffff !important;
+            transform: scale(1.05);
+        }
+
+        /* [오른쪽 슬라이딩 사이드바 커널] */
+        .sidebar-kernel {
+            position: fixed !important;
+            top: 0 !important;
+            right: -360px !important;
+            width: 320px !important;
+            height: 100vh !important;
+            background: #1e293b !important;
+            border-left: 2px solid #38bdf8 !important;
+            z-index: 1000000 !important;
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            padding: 100px 24px 40px 24px !important;
+            box-shadow: -15px 0 35px rgba(0,0,0,0.6) !important;
+        }
+        .sidebar-kernel.engine-active {
+            right: 0 !important;
+        }
+        .kernel-close-btn {
+            position: absolute !important;
+            top: 20px !important;
+            right: 20px !important;
+            background: none !important;
+            border: none !important;
+            color: #9ca3af !important;
+            font-size: 32px !important;
+            cursor: pointer !important;
+        }
+        .kernel-close-btn:hover { color: #ffffff !important; }
+
+        .kernel-user-card { margin-bottom: 40px !important; border-bottom: 1px solid #334155 !important; padding-bottom: 20px !important; }
+        .kernel-user-card span { color: #38bdf8 !important; font-size: 11px !important; font-weight: bold; }
+        .kernel-user-card h3 { color: #ffffff !important; margin-top: 5px !important; font-size: 20px !important; }
+
+        .kernel-menu-list { display: flex !important; flex-direction: column !important; gap: 14px !important; list-style: none !important; }
+        .kernel-menu-list a { display: flex !important; align-items: center !important; gap: 12px !important; color: #e2e8f0 !important; text-decoration: none !important; padding: 14px 18px !important; background: #0f172a !important; border-radius: 8px !important; font-weight: 600 !important; transition: all 0.2s !important; }
+        .kernel-menu-list a:hover { background: #334155 !important; color: #38bdf8 !important; transform: translateX(6px) !important; }
+
+        /* 컨텐츠 본문 대지 */
+        .dashboard-wrapper { max-width: 1000px; margin: 40px auto; padding: 0 20px; text-align: center; }
+        .dashboard-card { background: #0f172a; border: 1px solid #1e293b; padding: 60px 40px; border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+        h1 { font-size: 36px; color: #ffffff; margin-bottom: 18px; font-weight: 800; letter-spacing: -0.03em; }
+        .sub-text { color: #94a3b8; font-size: 17px; max-width: 650px; margin: 0 auto 50px; line-height: 1.7; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .node-box { background: #1e293b; border: 1px solid #334155; padding: 30px; border-radius: 14px; transition: border 0.2s; }
+        .node-box:hover { border-color: #38bdf8; }
+        .node-box i { font-size: 24px; color: #38bdf8; margin-bottom: 14px; }
+        .node-box h4 { font-size: 13px; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .node-box p { font-size: 24px; color: #ffffff; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+    <header class="global-header-hub">
+        <a href="/" class="logo-text">
+            <i class="fa-solid fa-dna" style="color:#38bdf8;"></i> HEXATOPIA
+        </a>
+        <button type="button" class="absolute-burger-master" onclick="triggerHexaMenu()" aria-label="메뉴 열기">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </header>
+
+    <div class="sidebar-kernel">
+        <button type="button" class="kernel-close-btn" onclick="triggerHexaMenu()">&times;</button>
+        <div class="kernel-user-card">
+            <span>INTEGRATED CORE NODE</span>
+            <h3>아발란체 연구원</h3>
+        </div>
+        <ul class="kernel-menu-list">
+            <li><a href="/"><i class="fa-solid fa-house"></i> 🏠 헥사토피아 센트럴</a></li>
+            <li><a href="/user/mypage"><i class="fa-solid fa-user"></i> 👤 마이페이지 관제소</a></li>
+        </ul>
+    </div>
+
+    <div class="dashboard-wrapper">
+        <div class="dashboard-card">
+            <h1>곤충 연구원들의 메타 네트워크</h1>
+            <p class="sub-text">체계화된 누대 연동 데이터베이스 관리부터 시각적 데이터 통합까지, 헥사토피아 커널 허브에서 완전하게 동기화되는 생태 지오 인덱스를 경험해 보세요.</p>
+
+            <div class="stats-grid">
+                <div class="node-box">
+                    <i class="fa-solid fa-terminal"></i>
+                    <h4>Core Infra</h4>
+                    <p>1,241 명</p>
+                </div>
+                <div class="node-box">
+                    <i class="fa-solid fa-database"></i>
+                    <h4>Live Archive</h4>
+                    <p>3,840 롱런</p>
+                </div>
+                <div class="node-box">
+                    <i class="fa-solid fa-shield-cat"></i>
+                    <h4>AI Secure</h4>
+                    <p>99.9% 인증</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function triggerHexaMenu() {
+            const side = document.querySelector('.sidebar-kernel');
+            if (side) {
+                side.classList.toggle('engine-active');
+            } else {
+                alert("오류: 사이드바 요소를 찾을 수 없습니다.");
+            }
+        }
+    </script>
+</body>
+</html>

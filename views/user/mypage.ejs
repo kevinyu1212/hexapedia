@@ -3,95 +3,410 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>마이페이지 관제소 - Hexatopia</title>
+    <title>Hexatopia - 마이페이지 관제소</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root {
-            --bg-main: #0d1117;
-            --bg-card: #161b22;
-            --border-core: #30363d;
-            --text-primary: #f0f6fc;
-            --text-muted: #8b949e;
-            --accent-blue: #58a6ff;
-            --accent-purple: #bc8cff;
+        /* 글로벌 초기화 및 컨테이너 무결성 고정 */
+        * {
+            box-sizing: border-box;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { 
-            background-color: var(--bg-main); 
-            color: var(--text-primary); 
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            line-height: 1.6;
-            padding-bottom: 60px;
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
         }
-        .container { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
-        
-        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--border-core); }
-        .hamburger-btn { display: flex; flex-direction: column; justify-content: space-between; width: 22px; height: 16px; background: transparent; border: none; cursor: pointer; padding: 0; z-index: 1001; }
-        .hamburger-btn span { width: 100%; height: 2px; background-color: var(--text-primary); transition: all 0.3s ease-in-out; }
-        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
-        .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
-        .sidebar-drawer { position: fixed; top: 0; right: -300px; width: 300px; height: 100vh; background-color: var(--bg-card); border-left: 1px solid var(--border-core); padding: 80px 25px 30px 25px; display: flex; flex-direction: column; gap: 20px; z-index: 1000; transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .sidebar-drawer.active { right: 0; }
-        .btn { background: #21262d; color: var(--text-primary); border: 1px solid var(--border-core); padding: 10px 16px; font-size: 13px; font-weight: 600; border-radius: 6px; cursor: pointer; text-align: center; transition: all 0.2s; text-decoration: none; display: inline-block; }
-        .btn:hover { background: #30363d; border-color: #8b949e; }
-        .btn-danger { background: #da3637; border-color: #f85149; }
-        .btn-danger:hover { background: #b62324; }
 
-        .profile-card { background: linear-gradient(135deg, #1f242c 0%, #161b22 100%); border: 1px solid var(--border-core); border-radius: 12px; padding: 30px; margin-top: 30px; display: flex; align-items: center; gap: 25px; }
-        .avatar-frame { width: 80px; height: 80px; background: var(--border-core); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; border: 2px solid var(--accent-blue); }
+        /* ----------------------------------------------------
+           [★ 1단계: 상단 헤더 바 요소 1열 가로 완전 정렬]
+           ---------------------------------------------------- */
+        header, .header, .navbar, [class*="header-container"] {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            padding: 0 40px !important;
+            background-color: #0b0f19 !important;
+            border-bottom: 1px solid #1f2937 !important;
+            width: 100% !important;
+            height: 70px !important;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            z-index: 1000 !important;
+        }
+
+        /* 로고 구역 강제 좌측 고정 */
+        header a, .logo, [class*="logo"] {
+            font-size: 22px !important;
+            font-weight: 800 !important;
+            color: #ffffff !important;
+            text-decoration: none !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            margin-right: auto !important;
+        }
+
+        /* 햄버거 메뉴 버튼 우측 끝 레이아웃 안착 */
+        header button, .menu-btn, .hamburger, [onclick*="toggleSidebar"] {
+            background: none !important;
+            border: none !important;
+            color: #ffffff !important;
+            font-size: 24px !important;
+            cursor: pointer !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 10px !important;
+            margin-left: auto !important;
+            z-index: 1001 !important;
+            transition: color 0.2s ease !important;
+        }
+        header button:hover, .menu-btn:hover {
+            color: #38bdf8 !important;
+        }
+
+        /* ----------------------------------------------------
+           [★ 2단계: 사이드바 서랍 구조 우측 격리 슬라이딩 설정]
+           ---------------------------------------------------- */
+        .sidebar, [class*="sidebar"], aside, #sidebar {
+            position: fixed !important;
+            top: 0 !important;
+            right: -340px !important; /* 평소에는 화면 우측 바깥에 은닉 */
+            width: 320px !important;
+            height: 100vh !important;
+            background: #111827 !important;
+            border-left: 1px solid #1f2937 !important;
+            z-index: 9999 !important;
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            padding: 90px 20px 30px 20px !important;
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5) !important;
+        }
+
+        /* 액티브 바인딩 시 서랍 전개 */
+        .sidebar.active, [class*="sidebar"].active, aside.active, .sidebar-open, .open {
+            right: 0 !important;
+        }
+
+        /* ----------------------------------------------------
+           [★ 3단계: 중앙 마이페이지 대시보드 뷰포트]
+           ---------------------------------------------------- */
+        .main-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 130px 20px 60px 20px; /* 헤더 고정 영역 확보 */
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 코어 패널 카드 */
+        .panel-container {
+            width: 100%;
+            max-width: 540px;
+            background: #111827;
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid #1f2937;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h2 {
+            color: #f3f4f6;
+            font-size: 24px;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.02em;
+        }
+        h2 i {
+            color: #38bdf8;
+        }
         
-        .dashboard-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 25px; }
-        .panel { background-color: var(--bg-card); border: 1px solid var(--border-core); border-radius: 8px; padding: 20px; }
-        .panel-title { font-size: 15px; font-weight: 600; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 1px solid #21262d; color: var(--accent-purple); }
-        
-        .data-item { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; color: var(--text-muted); }
-        .data-item strong { color: var(--text-primary); }
+        .avatar-section {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .avatar-wrapper {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            border: 3px solid #38bdf8;
+            overflow: hidden;
+            background: #1f2937;
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.25);
+        }
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .upload-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(17, 24, 39, 0.9);
+            color: #38bdf8;
+            padding: 8px 0;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+            opacity: 0;
+        }
+        .avatar-wrapper:hover .upload-overlay {
+            opacity: 1;
+        }
+        #avatarFile {
+            display: none;
+        }
+
+        /* 유저 정보 폼 레이아웃 */
+        .profile-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0b0f19;
+            padding: 18px 24px;
+            border-radius: 10px;
+            border: 1px solid #1f2937;
+        }
+        .info-label {
+            color: #9ca3af;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .info-value {
+            color: #f3f4f6;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .status-text {
+            text-align: center;
+            font-size: 13px;
+            margin-top: 14px;
+            height: 20px;
+            font-weight: 500;
+        }
+
+        /* ----------------------------------------------------
+           [★ 4단계: 거대화·깨짐 방지 처리된 세션 제어 버튼 컴포넌트]
+           ---------------------------------------------------- */
+        .account-actions-zone {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+        .btn-action-danger {
+            width: 100% !important;
+            padding: 14px !important;
+            background: #1f2937 !important;
+            border: 1px solid #374151 !important;
+            color: #f87171 !important;
+            border-radius: 8px !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            transition: all 0.2s ease !important;
+            text-align: center !important;
+            display: block !important;
+        }
+        .btn-action-danger:hover {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.3) !important;
+        }
+
+        /* 하단 안착 푸터 스타일 */
+        .hexatopia-footer {
+            background-color: #0b0f19;
+            border-top: 1px solid #1f2937;
+            padding: 40px 20px;
+            text-align: center;
+            margin-top: auto;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+        .hexatopia-footer .links {
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+        .hexatopia-footer .links a {
+            color: #9ca3af;
+            text-decoration: none;
+            margin: 0 12px;
+            transition: color 0.2s ease;
+        }
+        .hexatopia-footer .links a:hover {
+            color: #38bdf8;
+        }
+        .hexatopia-footer .links a.contact {
+            color: #f59e0b;
+            font-weight: 600;
+        }
+        .hexatopia-footer .links a.contact:hover {
+            color: #fbbf24;
+        }
+        .hexatopia-footer .copyright {
+            color: #4b5563;
+            font-size: 13px;
+            letter-spacing: 0.03em;
+        }
     </style>
 </head>
 <body>
+
+    <%- include('../partials/header') %>
     <%- include('../partials/sidebar') %>
-    <div class="container">
-        <%- include('../partials/header') %>
 
-        <div class="profile-card">
-            <div class="avatar-frame">🔬</div>
-            <div>
-                <span style="font-size: 11px; color: var(--accent-blue); font-weight: bold; letter-spacing: 1px; display: block; margin-bottom: 4px;">HEXATOPIA AUTHENTICATED NODE</span>
-                <h2 style="font-size: 22px; font-weight: 700;"><%= session.nickname %> 연구원</h2>
-                <p style="font-size: 13px; color: var(--text-muted); margin-top: 2px;">보안 무결성 레벨: Level 1 일반 관측 허가원</p>
+    <div class="main-container">
+        <main class="panel-container">
+            <h2><i class="fa-solid fa-shield-halved"></i> 보안 연구원 세션 허브</h2>
+            
+            <div class="avatar-section">
+                <form id="avatarForm" enctype="multipart/form-data">
+                    <div class="avatar-wrapper">
+                        <img src="<%= (user && user.profile_image) ? user.profile_image : '/uploads/avatars/default-avatar.png' %>" id="profileDisplay" class="avatar-img" alt="연구원 아바타">
+                        <label for="avatarFile" class="upload-overlay"><i class="fa-solid fa-camera"></i> 변경</label>
+                    </div>
+                    <input type="file" id="avatarFile" name="avatar" accept="image/*" onchange="processAvatarUpload()">
+                </form>
+                <div id="uploadStatus" class="status-text"></div>
             </div>
-        </div>
 
-        <div class="dashboard-grid">
-            <div class="panel">
-                <div class="panel-title">🔑 연구원 보안 프로필 정보</div>
-                <div class="data-item">디스플레이 닉네임 <strong><%= session.nickname %></strong></div>
-                <div class="data-item">접속 상태 <strong>싱크 활성화 (Online)</strong></div>
-                <div class="data-item">인증 토큰 유지 <strong>세션 브라우저 종속</strong></div>
-                <div style="margin-top: 15px; display: flex; gap: 8px;">
-                    <button onclick="alert('연구원 정보 변경 모듈 준비 중...')" class="btn" style="font-size: 12px; padding: 6px 12px;">정보 수정</button>
-                    <a href="/auth/logout" class="btn" style="font-size: 12px; padding: 6px 12px; background: transparent;">보안 로그아웃</a>
+            <div class="profile-grid">
+                <div class="info-row">
+                    <span class="info-label">연구원 계정 ID</span>
+                    <span class="info-value"><%= user ? user.username : '' %></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">소속 닉네임</span>
+                    <span class="info-value"><%= user ? user.nickname : '' %></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">보안 클러스터 권한</span>
+                    <span class="info-value" style="color: #f59e0b;"><%= user ? user.role : 'MEMBER' %></span>
                 </div>
             </div>
 
-            <div class="panel">
-                <div class="panel-title">📈 생태 관측 및 커뮤니티 데이터</div>
-                <div class="data-item">제보한 생태 피드 <strong>0 건</strong></div>
-                <div class="data-item">인증 장터 등록 개체 <strong>0 유닛</strong></div>
-                <div class="data-item">하이브 마인드 평판 점수 <strong>1,000 rP</strong></div>
-                <div style="margin-top: 15px;">
-                    <button onclick="location.href='/'" class="btn" style="font-size: 12px; padding: 6px 12px; width: 100%; border-color: var(--accent-blue); color: var(--accent-blue); background: transparent;">중앙 관제소(홈)로 복귀</button>
-                </div>
+            <div class="account-actions-zone">
+                <button type="button" class="btn-action-danger" onclick="location.href='/user/logout'">
+                    <i class="fa-solid fa-right-from-bracket"></i> 인증 세션 로그아웃
+                </button>
+                <button type="button" class="btn-action-danger" onclick="if(confirm('연구소 커널 노드를 영구 탈퇴하시겠습니까?')) location.href='/user/delete'">
+                    <i class="fa-solid fa-user-slash"></i> 연구소 노드 영구 탈퇴
+                </button>
             </div>
-        </div>
+        </main>
     </div>
 
-    <%- include('../partials/auth-modal') %>
-    <script>
-        function toggleSidebar() {
-            document.getElementById('sidebarOverlay').classList.toggle('active');
-            document.getElementById('sidebarDrawer').classList.toggle('active');
-            document.getElementById('hamburgerBtn').classList.toggle('open');
+    <footer class="hexatopia-footer">
+        <div class="links">
+            <a href="#">이용약관</a>
+            <a href="#">개인정보처리방침</a>
+            <a href="#">커뮤니티 가이드라인</a>
+            <a href="#" class="contact">관제팀 연락망</a>
+        </div>
+        <div class="copyright">
+            © 2026 Hexatopia Insect Citizen Science Platform. All Rights Reserved.
+        </div>
+    </footer>
+
+<script>
+/* ====================================================
+   [사이드바 토글 무결성 검증 및 예외 처리 로직]
+   ==================================================== */
+function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar') || 
+                    document.querySelector('[class*="sidebar"]') || 
+                    document.querySelector('aside') || 
+                    document.getElementById('sidebar');
+                    
+    if (!sidebar) {
+        console.warn("⚠️ [Hexatopia Alert] 현재 화면에 렌더링된 사이드바 DOM 구조가 없습니다.");
+        return; 
+    }
+    
+    const computedStyle = window.getComputedStyle(sidebar);
+    const currentRight = computedStyle.right;
+    
+    // 서랍 슬라이딩 개폐 조건식 연산
+    if (currentRight.includes('-') || !sidebar.classList.contains('active')) {
+        sidebar.classList.add('sidebar-open', 'active', 'open');
+        sidebar.style.setProperty('right', '0px', 'important');
+    } else {
+        sidebar.classList.remove('sidebar-open', 'active', 'open');
+        sidebar.style.setProperty('right', '-340px', 'important');
+    }
+}
+
+// 햄버거 버튼 런타임 가로채기 차단 및 핸들러 안전 바인딩
+document.addEventListener("DOMContentLoaded", function() {
+    const burgerBtn = document.querySelector('header button') || 
+                      document.querySelector('.menu-btn') || 
+                      document.querySelector('[onclick*="toggleSidebar"]');
+    if (burgerBtn) {
+        burgerBtn.removeAttribute('onclick'); 
+        burgerBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            toggleSidebar();
+        });
+    }
+});
+
+// 프로필 이미지 동적 파일 스트림 비동기 전송 파트
+async function processAvatarUpload() {
+    const fileInput = document.getElementById('avatarFile');
+    const statusDiv = document.getElementById('uploadStatus');
+    const profileDisplay = document.getElementById('profileDisplay');
+    
+    if (!fileInput.files || fileInput.files.length === 0) return;
+    
+    const formData = new FormData();
+    formData.append('avatar', fileInput.files[0]);
+    
+    statusDiv.style.color = '#38bdf8';
+    statusDiv.innerText = "⏳ 보안 프로필 데이터 동기화 중...";
+    
+    try {
+        const response = await fetch('/user/upload-avatar', { method: 'POST', body: formData });
+        const result = await response.json();
+        
+        if (result.success) {
+            profileDisplay.src = result.imageUrl + '?v=' + Date.now();
+            statusDiv.style.color = '#34d399';
+            statusDiv.innerText = "✅ 프로필 외형 서명이 성공적으로 동기화되었습니다.";
+        } else {
+            statusDiv.style.color = '#f87171';
+            statusDiv.innerText = "❌ 동기화 실패";
         }
-    </script>
+    } catch (err) {
+        statusDiv.style.color = '#f87171';
+        statusDiv.innerText = "❌ 커널 네트워크 통신 오류";
+    }
+}
+</script>
 </body>
 </html>

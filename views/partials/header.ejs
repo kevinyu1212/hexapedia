@@ -1,9 +1,78 @@
-﻿<header>
-    <h3 style="font-weight: 800; letter-spacing: -0.5px; color: var(--text-primary); cursor:pointer;" onclick="location.href='/'">🧬 HEXATOPIA</h3>
-    
-    <button class="hamburger-btn" onclick="toggleSidebar()" id="hamburgerBtn" aria-label="사이드바 토글">
-        <span></span>
-        <span></span>
-        <span></span>
-    </button>
+﻿<header class="hexatopia-global-header">
+    <div class="header-left">
+        <a href="/" class="logo-link">
+            <span class="logo-icon">⚛️</span>
+            <span class="logo-text">HEXATOPIA</span>
+        </a>
+    </div>
+    <div class="header-right">
+        <button type="button" class="hamburger-menu-btn" onclick="toggleSidebar()" aria-label="메뉴 열기">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </div>
 </header>
+
+<style>
+    /* 헤더 컨테이너 정밀 수평 배치 */
+    .hexatopia-global-header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 70px !important;
+        background-color: #0b0f19 !important;
+        border-bottom: 1px solid #1f2937 !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        padding: 0 30px !important;
+        z-index: 10000 !important; /* 최상단 레이어 유지 */
+        box-sizing: border-box !important;
+    }
+
+    /* 좌측 로고 영역 스타일 정의 */
+    .header-left {
+        display: flex !important;
+        align-items: center !important;
+    }
+    .logo-link {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        text-decoration: none !important;
+        color: #ffffff !important;
+    }
+    .logo-icon {
+        font-size: 20px !important;
+    }
+    .logo-text {
+        font-size: 22px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.05em !important;
+    }
+
+    /* 우측 햄버거 버튼 영역 스타일 정의 */
+    .header-right {
+        display: flex !important;
+        align-items: center !important;
+    }
+    .hamburger-menu-btn {
+        background: none !important;
+        border: none !important;
+        color: #ffffff !important;
+        font-size: 24px !important;
+        cursor: pointer !important;
+        padding: 8px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        transition: color 0.2s ease, transform 0.2s ease !important;
+    }
+    .hamburger-menu-btn:hover {
+        color: #38bdf8 !important; /* 헥사토피아 시그니처 하늘색 */
+        transform: scale(1.05) !important;
+    }
+    .hamburger-menu-btn:active {
+        transform: scale(0.95) !important;
+    }
+</style>

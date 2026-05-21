@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hexatopia Modular Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Pretendard', -apple-system, sans-serif; }
+        body { background-color: #020617; color: #f8fafc; overflow-x: hidden; }
+        #globalHeaderNode { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background-color: #0b1329; border-bottom: 2px solid #1e293b; height: 70px; }
+        .logo-area { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .logo-area h1 { font-size: 20px; letter-spacing: 1px; color: #ffffff; font-weight: 800; }
+        #menuOpenBtn { background: #10b981; border: none; color: #020617; width: 42px; height: 42px; border-radius: 8px; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        #app-viewport { min-height: calc(100vh - 170px); padding: 40px 30px; max-width: 1300px; margin: 0 auto; }
+        
+        /* 사이드바 */
+        #sidebarNode { position: fixed; top: 0; right: -350px; width: 340px; height: 100vh; background-color: #0b1329; border-left: 2px solid #1e293b; box-shadow: -10px 0 30px rgba(0,0,0,0.5); transition: right 0.3s ease; z-index: 1000; padding: 30px 24px; overflow-y: auto; }
+        #sidebarNode.active { right: 0; }
+        #menuCloseBtn { background: none; border: none; color: #64748b; font-size: 22px; cursor: pointer; float: right; }
+        .sidebar-profile { margin-top: 30px; margin-bottom: 25px; border-bottom: 1px solid #1e293b; padding-bottom: 15px; }
+        .sidebar-profile span { font-size: 11px; color: #10b981; font-weight: bold; text-transform: uppercase; }
+        .sidebar-profile h2 { font-size: 20px; color: #ffffff; margin-top: 4px; }
+        
+        .menu-category-title { font-size: 12px; color: #64748b; font-weight: 700; text-transform: uppercase; margin: 20px 0 8px 5px; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px; }
+        .sidebar-menu { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+        .sidebar-menu li button { width: 100%; text-align: left; background: #111c3a; border: 1px solid #1e293b; color: #94a3b8; padding: 12px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.2s; }
+        .sidebar-menu li button:hover { background: #1e293b; color: #ffffff; border-color: #38bdf8; }
+        .sidebar-menu li button i { width: 18px; text-align: center; font-size: 15px; }
+
+        #globalFooterNode { background-color: #070d19; padding: 30px; border-top: 1px solid #1e293b; text-align: center; height: 100px; }
+        .footer-links { list-style: none; display: flex; justify-content: center; gap: 24px; margin-bottom: 10px; font-size: 13px; }
+        .footer-links a { color: #64748b; text-decoration: none; }
+        .footer-links a:hover { color: #10b981; }
+        #globalFooterNode p { font-size: 11px; color: #334155; }
+    </style>
+</head>
+<body>
+
+    <header id="globalHeaderNode">
+        <div class="logo-area" id="logoHome">
+            <i class="fa-solid fa-cubes" style="color: #10b981; font-size: 22px;"></i>
+            <h1>HEXATOPIA</h1>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+            <button type="button" id="authModalBtn" style="background:transparent; border:1px solid #334155; color:#94a3b8; padding:8px 16px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.2s;"><i class="fa-solid fa-right-to-bracket"></i> 로그인 / 회원가입</button>
+            <button type="button" id="menuOpenBtn"><i class="fa-solid fa-bars"></i></button>
+        </div>
+    </header>
+
+    <nav id="sidebarNode">
+        <button type="button" id="menuCloseBtn"><i class="fa-solid fa-xmark"></i></button>
+        
+        <div class="sidebar-profile">
+            <span>Integrated Core Node</span>
+            <h2 id="sidebarUserNick">연구원 관제소</h2>
+        </div>
+
+        <div class="menu-category-title"><i class="fa-solid fa-compass" style="color:#10b981;"></i> 관찰 및 기록 (시민과학)</div>
+        <ul class="sidebar-menu">
+            <li><button type="button" id="navDashboard"><i class="fa-solid fa-chart-pie" style="color: #10b981;"></i> 대시보드 메인</button></li>
+            <li><button type="button" id="navArchive"><i class="fa-solid fa-book-atlas" style="color: #10b981;"></i> 아카이브 도감</button></li>
+            <li><button type="button" id="navCommunity"><i class="fa-solid fa-comments" style="color: #10b981;"></i> 생태 관찰 커뮤니티</button></li>
+            <li><button type="button" id="navResources"><i class="fa-solid fa-folder-open" style="color: #10b981;"></i> 연구 자료실</button></li>
+        </ul>
+
+        <div class="menu-category-title"><i class="fa-solid fa-boxes-stacked" style="color:#f43f5e;"></i> 채집 · 사육 · 표본 (아카이브)</div>
+        <ul class="sidebar-menu">
+            <li><button type="button" id="navBreedingLog"><i class="fa-solid fa-temperature-half" style="color: #f43f5e;"></i> 실내 사육 개체 일지</button></li>
+            <li><button type="button" id="navSpecimenVault"><i class="fa-solid fa-box-archive" style="color: #f43f5e;"></i> 디지털 표본 보관소</button></li>
+            <li><button type="button" id="navLabCommunity"><i class="fa-solid fa-people-roof" style="color: #f43f5e;"></i> 사육 · 표본 커뮤니티</button></li>
+            <li><button type="button" id="navBreedingInfo"><i class="fa-solid fa-book-open-reader" style="color: #f43f5e;"></i> 전문 사육정보 섹션</button></li>
+            <li><button type="button" id="navMarket"><i class="fa-solid fa-handshake" style="color: #f43f5e;"></i> 메이팅 & 분양 소통방</button></li>
+        </ul>
+
+        <div class="menu-category-title"><i class="fa-solid fa-gear" style="color:#64748b;"></i> 계정 관리</div>
+        <ul class="sidebar-menu">
+            <li><button type="button" id="navMyPage"><i class="fa-solid fa-user-gear"></i> 마이페이지 관제소</button></li>
+        </ul>
+    </nav>
+
+    <main id="app-viewport"></main>
+
+    <footer id="globalFooterNode">
+        <ul class="footer-links">
+            <li><a href="#" id="footDashboard">개요</a></li>
+            <li><a href="#" id="footArchive">아카이브 도감</a></li>
+            <li><a href="#" id="footCommunity">커뮤니티</a></li>
+        </ul>
+        <p>© 2026 HEXATOPIA Citizen Science Platform. Powered by Vite Engine.</p>
+    </footer>
+
+    <div id="authOverlayNode" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(2,6,23,0.85); backdrop-filter:blur(8px); display:none; justify-content:center; align-items:center; z-index:2000; box-sizing:border-box;">
+        <div style="background:#0b1329; border:2px solid #1e293b; width:100%; max-width:420px; padding:35px 30px; border-radius:16px; position:relative; box-shadow:0 20px 40px rgba(0,0,0,0.5);">
+            <button type="button" id="authCloseBtn" style="position:absolute; top:20px; right:20px; background:none; border:none; color:#64748b; font-size:20px; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div style="text-align:center; margin-bottom:25px;">
+                <i class="fa-solid fa-shield-halved" style="color:#10b981; font-size:32px; margin-bottom:10px;" id="authIcon"></i>
+                <h3 id="authTitle" style="color:#ffffff; font-size:20px; font-weight:800;">연구원 로그포트</h3>
+                <p id="authSub" style="color:#64748b; font-size:12px; margin-top:4px;">시민과학 커널 및 사육 세션 동기화</p>
+            </div>
+            
+            <div style="display:flex; flex-direction:column; gap:14px;">
+                <div style="display:flex; gap:8px;">
+                    <input type="email" id="authEmail" placeholder="연구원 이메일 주소 계정" style="flex:1; background:#111c3a; border:1px solid #1e293b; color:#ffffff; padding:12px; border-radius:8px; font-size:13px; outline:none;">
+                    <button type="button" id="checkDuplicateBtn" style="display:none; background:#38bdf8; color:#020617; border:none; padding:0 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">중복 확인</button>
+                </div>
+                <input type="password" id="authPw" placeholder="보안 액세스 비밀번호" style="width:100%; background:#111c3a; border:1px solid #1e293b; color:#ffffff; padding:12px; border-radius:8px; font-size:13px; outline:none;">
+                <button type="button" id="primaryAuthSubmit" style="width:100%; background:#10b981; color:#020617; border:none; padding:14px; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; margin-top:5px;">로그인</button>
+            </div>
+            
+            <div style="text-align:center; margin-top:24px; font-size:12px;">
+                <a href="#" id="toggleAuthMode" style="color:#38bdf8; text-decoration:none; font-weight:600;">새로운 개체 관제 계정 생성 (회원가입)</a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="/main.js"></script>
+</body>
+</html>
